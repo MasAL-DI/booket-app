@@ -1,0 +1,9 @@
+{
+  "name": "booket",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "pesanan": "node lihat-pesanan.js"
+  }
+}

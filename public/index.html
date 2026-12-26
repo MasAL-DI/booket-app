@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Booket</title>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4f6f3;--card:#fff;--ink:#1f2e27;--mute:#5d6b63;--rose:#a63d63;--line:#d8ded8}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bodoni Moda',Georgia,serif;font-weight:400;line-height:1.15}
+.wrap{max-width:1080px;margin:auto;padding:0 20px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ink);background:none;padding:10px 18px;border-radius:2px}
+button.main{background:var(--ink);color:#fff}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:18px}
+.logo{font:500 26px 'Bodoni Moda',serif}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;padding-top:24px;padding-bottom:64px}
+.hero h1{font-size:clamp(40px,7vw,76px)}
+.hero p{color:var(--mute);max-width:42ch;margin:18px 0 26px}
+.arch{background:#e3dde9;border-radius:999px 999px 0 0;padding:40px 24px 0}
+svg{display:block;width:100%;height:auto}
+.pic img,.arch img{display:none;width:100%;aspect-ratio:4/5;object-fit:cover}
+.pic img:only-child,.arch img:only-child{display:block}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 28px}
+.chips button{border-color:var(--line)}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:36px 20px}
+.pic{padding:18px 30px 0}
+.item h3{font-size:22px;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
+.how{border-top:1px solid var(--line);margin-top:72px;padding-top:40px}
+ol{padding-left:20px;margin-top:14px;color:var(--mute)}
+footer{margin-top:56px;padding-top:24px;padding-bottom:40px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+dialog{border:0;padding:24px;width:min(460px,100%);height:100dvh;max-height:100dvh;margin:0 0 0 auto;background:var(--card);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#1f2e2766}
+label{display:block;margin-top:12px;font-size:14px}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:2px;background:#fff}
+.line{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line button{padding:2px 10px}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.arch{max-width:340px}}
+</style>
+</head>
+<body>
+<header class="wrap"><span class="logo">Booket</span><button id="openCart">Keranjang (<span id="count">0</span>)</button></header>
+<main class="wrap">
+<section class="hero">
+<div><h1>Buket yang dirangkai untuk satu orang istimewa</h1>
+<p>Pilih rangkaian, tulis ucapanmu, tentukan tanggal. Kami siapkan untuk diantar atau diambil di toko.</p>
+<button class="main" onclick="document.getElementById('katalog').scrollIntoView({behavior:'smooth'})">Lihat buket</button></div>
+<div class="arch" id="heroArt"></div>
+</section>
+<section id="katalog"><h2>Pilihan buket</h2><p class="note">Nama produk dan harga masih contoh.</p>
+<div class="chips" id="chips"></div><div class="grid" id="grid"></div></section>
+<section class="how"><h2>Cara memesan</h2><ol><li>Pilih buket dan masukkan ke keranjang.</li><li>Isi data penerima, tanggal, dan kartu ucapan.</li><li>Bayar, lalu tunggu konfirmasi dari toko.</li></ol></section>
+<footer>Alamat toko: [isi alamat]<br>WhatsApp: [isi nomor]<br>Jam buka: [isi jam buka]</footer>
+</main>
+<dialog id="cart" aria-label="Keranjang">
+<div class="row"><h2>Keranjang</h2><button id="close">Tutup</button></div>
+<div id="lines"></div>
+<form id="form">
+<label>Nama pemesan<input id="nama" required></label>
+<label>Nomor WhatsApp<input id="wa" type="tel" required></label>
+<label>Tanggal dibutuhkan<input id="tgl" type="date" required></label>
+<label>Pengambilan<select id="ambil"><option value="0">Ambil di toko</option><option value="10000">Diantar (Rp10.000)</option></select></label>
+<label>Alamat pengantaran<textarea id="alamat" rows="2"></textarea></label>
+<label>Isi kartu ucapan<textarea id="ucapan" rows="2"></textarea></label>
+
+<div class="line"><strong>Total</strong><strong id="total"></strong></div>
+<p class="note">Metode bayar dipilih di halaman Midtrans.</p>
+<button class="main" style="width:100%;margin-top:12px">Lanjut ke pembayaran</button>
+</form>
+<p id="done" role="status"></p>
+</dialog>
+<script>
+const P=[
+{id:1,n:'Mawar Senja',c:'Bunga segar',h:85000,a:'#a63d63',w:'#e3dde9'},
+{id:2,n:'Putih Teduh',c:'Bunga segar',h:110000,a:'#f7f4ea',w:'#aebfb2'},
+{id:3,n:'Matahari Wisuda',c:'Wisuda',h:95000,a:'#e0a526',w:'#d9e0e8'},
+{id:4,n:'Lavender Kering',c:'Bunga kering',h:75000,a:'#8a74b0',w:'#e8e1d6'},
+{id:5,n:'Satin Abadi',c:'Bunga satin',h:65000,a:'#d9728f',w:'#f0dfe3'},
+{id:6,n:'Toga Ceria',c:'Wisuda',h:120000,a:'#c8553d',w:'#cfdcd3'}];
+function art(a,w){const F=[[100,48,22],[62,70,19],[138,68,19],[82,100,21],[122,102,20],[44,108,14],[158,108,14]];
+return `<svg viewBox="0 0 200 250" aria-hidden="true"><g stroke="#46654f" stroke-width="3" fill="none">${F.map(f=>`<path d="M100 215 Q${f[0]} 160 ${f[0]} ${f[1]}"/>`).join('')}</g><g fill="#6f8d74"><ellipse cx="45" cy="135" rx="25" ry="9" transform="rotate(35 45 135)"/><ellipse cx="155" cy="135" rx="25" ry="9" transform="rotate(-35 155 135)"/></g>${F.map(([x,y,r])=>`<g transform="translate(${x} ${y})" fill="${a}" stroke="#1f2e27" stroke-opacity=".18">${[0,60,120,180,240,300].map(d=>`<circle cy="${-r*.55}" r="${r*.55}" transform="rotate(${d})"/>`).join('')}<circle r="${r*.32}" fill="#f2c45a"/></g>`).join('')}<path d="M30 120 L100 160 L170 120 L118 250 L82 250Z" fill="${w}"/><path d="M30 120 L100 160 L92 250 L82 250Z" fill="#fff" opacity=".4"/><path d="M80 212 Q100 222 120 212 M100 217 l-16 24 M100 217 l16 24" stroke="#1f2e27" stroke-width="3" fill="none"/></svg>`}
+const rp=n=>'Rp'+n.toLocaleString('id-ID'),$=i=>document.getElementById(i);
+let cart={};try{cart=JSON.parse(localStorage.getItem('booket'))||{}}catch(e){}
+let cat='Semua';
+$('heroArt').innerHTML=art('#a63d63','#fbfaf7')+'<img src="foto/hero.jpg" alt="Buket dari Booket" onload="pasang(this)" onerror="this.remove()">';
+function pasang(i){i.previousElementSibling.remove();i.parentElement.style.padding=0;i.parentElement.style.overflow='hidden'}
+function list(){$('chips').innerHTML=['Semua',...new Set(P.map(p=>p.c))].map(c=>`<button aria-pressed="${c==cat}" data-c="${c}">${c}</button>`).join('');
+$('grid').innerHTML=P.filter(p=>cat=='Semua'||p.c==cat).map(p=>`<article class="item"><div class="pic" style="background:${p.w==='#aebfb2'?'#dfe6df':'#fff'}">${art(p.a,p.w)}<img src="foto/${p.id}.jpg" alt="${p.n}" onload="pasang(this)" onerror="this.remove()"></div><h3>${p.n}</h3><div class="note">${p.c}</div><div class="row"><strong>${rp(p.h)}</strong><button data-add="${p.id}">Tambah</button></div></article>`).join('')}
+function draw(){const it=P.filter(p=>cart[p.id]);
+$('count').textContent=it.reduce((s,p)=>s+cart[p.id],0);
+$('lines').innerHTML=it.length?it.map(p=>`<div class="line"><span>${p.n}<br><span class="note">${rp(p.h*cart[p.id])}</span></span><span><button data-q="${p.id}" data-d="-1" aria-label="Kurangi">−</button> ${cart[p.id]} <button data-q="${p.id}" data-d="1" aria-label="Tambah">+</button></span></div>`).join(''):'<p class="line">Keranjang masih kosong. Tutup, lalu pilih buket.</p>';
+$('form').hidden=!it.length;
+$('total').textContent=rp(it.reduce((s,p)=>s+p.h*cart[p.id],0)+ +$('ambil').value);
+try{localStorage.setItem('booket',JSON.stringify(cart))}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.c){cat=d.c;list()}
+if(d.add){cart[d.add]=(cart[d.add]||0)+1;$('done').textContent='';draw();b.textContent='Ditambahkan';setTimeout(()=>b.textContent='Tambah',1000)}
+if(d.q){cart[d.q]+=+d.d;if(cart[d.q]<1)delete cart[d.q];draw()}
+if(b.id=='openCart')$('cart').showModal();if(b.id=='close')$('cart').close()});
+$('ambil').onchange=()=>{$('alamat').required=$('ambil').value!='0';draw()};
+$('tgl').min=new Date().toLocaleDateString('sv');
+$('form').onsubmit=async e=>{e.preventDefault();const btn=$('form').querySelector('button.main');btn.disabled=true;$('done').textContent='Membuat pesanan...';
+try{const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cart,nama:$('nama').value,wa:$('wa').value,tgl:$('tgl').value,antar:$('ambil').value!='0',alamat:$('alamat').value,ucapan:$('ucapan').value})});
+const d=await r.json();if(!r.ok)throw new Error(d.error);location.href=d.url}
+catch(x){$('done').textContent=x.message||'Gagal terhubung. Coba lagi.';btn.disabled=false}};
+list();draw();
+</script>
+</body>
+</html>
